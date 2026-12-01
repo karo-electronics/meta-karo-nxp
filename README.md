@@ -30,7 +30,10 @@ details):
 * `KARO_DTB_OVERLAYS[<baseboard>]` - device tree overlays loaded by
   default on the given baseboard
 * `DTB_OVERLAYS`, `DTB_OVERLAYS_generic` - additional device tree
-  overlays appended to `KERNEL_DEVICETREE`
+  overlays added to the boot partition via `IMAGE_BOOT_FILES`; the
+  device tree and overlays are built out-of-tree by the
+  `karo-devicetree` recipe (`devicetree.bbclass`,
+  `recipes-kernel/devicetree/karo-devicetree.bb`)
   (`conf/machine/include/karo-overlays.inc`)
 * `NETWORK_INTERFACES` - network interfaces of the machine, set in
   `conf/machine/qs95-9610.conf`

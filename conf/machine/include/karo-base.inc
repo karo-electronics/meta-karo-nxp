@@ -10,9 +10,16 @@ DTB_BASENAME ?= "${SOC_FAMILY}-${MACHINE}"
 UBOOT_DTB_NAME ?= "${@ "${DTB_BASENAME}%s" % ("-${KARO_BASEBOARD}" if "${KARO_BASEBOARD}" != "" else "")}"
 UBOOT_ENV_FILE ?= "${@ "${MACHINE}%s" % ("-${KARO_BASEBOARD}" if "${KARO_BASEBOARD}" != "" else "")}"
 
-KERNEL_DEVICETREE = " \
-    freescale/${DTB_BASENAME}.dtb \
-"
+# Device tree blobs compiled out-of-tree by the karo-devicetree recipe.
+KARO_DEVICETREE ??= "${DTB_BASENAME}.dtb"
+
+# The karo-devicetree recipe deploys the blobs into the 'devicetree'
+# subdirectory of the image deploy dir. Map them to the root of the boot
+# partition, where U-Boot loads them from (fdt_file).
+IMAGE_BOOT_FILES:append = "${@ ' '.join(' devicetree/{0};{0}'.format(dt) for dt in (d.getVar('KARO_DEVICETREE') or '').split()) }"
+
+# Make sure the devicetree recipe is deployed before the wic image is created
+WKS_FILE_DEPENDS:append = " karo-devicetree"
 
 IMX_DEFAULT_BSP = "nxp"
 IMX_DEFAULT_BOOTLOADER:use-nxp-bsp = "u-boot-imx"

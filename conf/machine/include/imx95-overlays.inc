@@ -28,4 +28,4 @@ KARO_DTB_OVERLAYS[qsbase95] += " \
     qs95-raspi-display \
 "
 
-KERNEL_DEVICETREE:append = "${@ get_overlays(d) }"
+KARO_DEVICETREE:append = "${@ get_overlays(d) }"

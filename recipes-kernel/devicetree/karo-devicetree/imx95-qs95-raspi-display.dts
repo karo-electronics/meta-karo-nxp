@@ -1,0 +1,151 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+/*
+ * Copyright 2026 Ka-Ro electronics GmbH
+ */
+
+/dts-v1/;
+/plugin/;
+
+#include <dt-bindings/gpio/gpio.h>
+#include "imx95-clock.h"
+
+#define PIXCLK 26250000
+
+&{/} {
+	chosen {
+		overlays {
+			qs95-raspi-display;
+		};
+	};
+
+	rpi_panel: rpi-panel {
+		compatible = "panel-dpi";
+		backlight = <&reg_rpi_display>;
+		power-supply = <&reg_rpi_display>;
+		width-mm = <154>;
+		height-mm = <86>;
+		data-mapping = "rgb24";
+		default-on;
+		status = "okay";
+
+		panel-timing {
+			clock-frequency = <PIXCLK>;
+			hactive = <800>;
+			vactive = <480>;
+			hfront-porch = <131>;
+			hback-porch = <45>;
+			hsync-len = <2>;
+			vfront-porch = <7>;
+			vback-porch = <22>;
+			vsync-len = <2>;
+			hsync-active = <0>;
+			vsync-active = <0>;
+			de-active = <1>;
+			pixelclk-active = <1>;
+		};
+
+		port {
+			rpi_panel_in: endpoint {
+				remote-endpoint = <&dd_bridge_out>;
+			};
+		};
+	};
+
+	reg_bridge: reg-bridge {
+		compatible = "regulator-fixed";
+		regulator-name = "bridge_reg";
+		gpio = <&reg_rpi_display 0 GPIO_ACTIVE_HIGH>;
+		vin-supply = <&reg_rpi_display>;
+		enable-active-high;
+	};
+};
+
+&dpu {
+	assigned-clocks = <&scmi_clk IMX95_CLK_DISP1PIX>,
+			  <&scmi_clk IMX95_CLK_VIDEOPLL1_VCO>,
+			  <&scmi_clk IMX95_CLK_VIDEOPLL1>;
+	assigned-clock-parents = <&scmi_clk IMX95_CLK_VIDEOPLL1>,
+			  <0>, <&scmi_clk IMX95_CLK_VIDEOPLL1_VCO>;
+	assigned-clock-rates = <0>, <(PIXCLK * 16 * 8)>, <(PIXCLK * 16)>;
+};
+
+&mipi_dsi {
+	#address-cells = <1>;
+	#size-cells = <0>;
+	status = "okay";
+
+    dsi_dpi_bridge: tc358762@0 {
+        reg = <0>;
+		compatible = "toshiba,tc358762";
+		vddc-supply = <&reg_bridge>;
+		status = "okay";
+
+		ports {
+			#address-cells = <1>;
+			#size-cells = <0>;
+
+			port@0 {
+				reg = <0>;
+				dd_bridge_in: endpoint {
+					remote-endpoint = <&dsi_out>;
+				};
+			};
+
+			port@1 {
+				reg = <1>;
+				dd_bridge_out: endpoint {
+					remote-endpoint = <&rpi_panel_in>;
+				};
+			};
+		};
+	};
+
+	ports {
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		port@1 {
+			reg = <1>;
+			dsi_out: endpoint {
+				remote-endpoint = <&dd_bridge_in>;
+				data-lanes = <1>;
+			};
+		};
+	};
+};
+
+&lpi2c2 {
+	touchpanel@38 {
+		compatible = "edt,edt-ft5506";
+		reg = <0x38>;
+		vcc-supply = <&reg_rpi_display>;
+		reset-gpio = <&reg_rpi_display 1 GPIO_ACTIVE_LOW>;
+
+		touchscreen-size-x = <800>;
+		touchscreen-size-y = <480>;
+		touchscreen-inverted-x;
+		touchscreen-inverted-y;
+	};
+
+	reg_rpi_display: reg-rpi-display@45 {
+		compatible = "raspberrypi,7inch-touchscreen-panel-regulator";
+		reg = <0x45>;
+		gpio-controller;
+		#gpio-cells = <2>;
+	};
+};
+
+&display_pixel_link {
+	status = "okay";
+};
+
+&pixel_interleaver {
+	#address-cells = <1>;
+	#size-cells = <0>;
+	status = "okay";
+
+	channel@0 {
+		reg = <0>;
+		status = "okay";
+	};
+};
