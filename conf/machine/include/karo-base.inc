@@ -7,8 +7,6 @@ SOC_FAMILY ??= "${SOC_PREFIX}"
 # Set U-Boot DTB
 KARO_BASEBOARD ??= ""
 DTB_BASENAME ?= "${SOC_FAMILY}-${MACHINE}"
-UBOOT_DTB_NAME ?= "${@ "${DTB_BASENAME}%s" % ("-${KARO_BASEBOARD}" if "${KARO_BASEBOARD}" != "" else "")}"
-UBOOT_ENV_FILE ?= "${@ "${MACHINE}%s" % ("-${KARO_BASEBOARD}" if "${KARO_BASEBOARD}" != "" else "")}"
 
 # Device tree blobs compiled out-of-tree by the karo-devicetree recipe.
 KARO_DEVICETREE ??= "${DTB_BASENAME}.dtb"

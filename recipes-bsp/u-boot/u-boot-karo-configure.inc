@@ -1,4 +1,3 @@
-
 # Create symlink to fix path resolution error when using devtool
 do_configure:prepend() {
     if [ -n "${UBOOT_CONFIG}" -o -n "${UBOOT_DELTA_CONFIG}" ]
@@ -32,13 +31,10 @@ do_configure:append() {
         echo "$1=$2" >> "$tmpfile"
     }
 
-    add_conf CONFIG_DEFAULT_DEVICE_TREE "\"${UBOOT_DTB_NAME}\""
-
-    if [ -n "${KARO_BASEBOARD}" ];then
-        add_conf CONFIG_OF_LIST "\"${UBOOT_DTB_NAME} ${DTB_BASENAME}\""
-    else
-        add_conf CONFIG_OF_LIST "\"${DTB_BASENAME}\""
-    fi
+    # The DTBs of all baseboards are compiled into the U-Boot FIT
+    # next to it (CONFIG_OF_LIST + CONFIG_MULTI_DTB_FIT) and selected at
+    # runtime via the 'baseboard' env variable (see board/karo/common/fdt.c).
+    add_conf CONFIG_OF_LIST "\"${UBOOT_OF_LIST}\""
 
     add_conf CONFIG_ENV_USE_DEFAULT_ENV_TEXT_FILE y
     add_conf CONFIG_ENV_DEFAULT_ENV_TEXT_FILE "\"board/\$(VENDOR)/\$(BOARD)/${UBOOT_ENV_FILE}.env\""
@@ -76,3 +72,4 @@ do_configure:append() {
         printf "/dev/mmcblk0boot0\t0x%08x\t0x%08x\n" "$env_offset" "$env_size" > ${UNPACKDIR}/fw_env.config
     fi
 }
+do_configure[vardeps] += "UBOOT_OF_LIST UBOOT_ENV_FILE"

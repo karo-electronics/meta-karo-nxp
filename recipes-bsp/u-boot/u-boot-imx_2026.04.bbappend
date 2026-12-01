@@ -28,12 +28,24 @@ SRC_URI += "file://imx95/qs95-9610-qsbase95.env;subdir=env"
 
 UBOOT_FEATURES:append = "${@ bb.utils.contains('MACHINE_FEATURES', "quickboot", " quickboot", "", d)}"
 UBOOT_FEATURES:append = "${@ bb.utils.contains('MACHINE_FEATURES', "optee", " optee", "", d)}"
-UBOOT_FEATURES:append = "${@ bb.utils.contains('DISTRO_FEATURES', "copro", " copro", "", d)}"
+UBOOT_FEATURES:append = "${@ bb.utils.contains('MACHINE_FEATURES', "copro", " copro", "", d)}"
 UBOOT_FEATURES:append = " fastboot"
 
 SRC_URI:append = "${@ "".join(" file://%s.cfg" % f for f in (d.getVar('UBOOT_FEATURES') or "").split())}"
 
 UBOOT_BOARD_DIR:qs95 = "board/karo/imx95"
+
+# name of the default U-Boot environment file (without the .env suffix):
+# '<machine>' for the module-only configuration, '<machine>-<baseboard>'
+# when a baseboard is selected via 'KARO_BASEBOARD'
+UBOOT_ENV_FILE ?= "${@ "${MACHINE}%s" % ("-${KARO_BASEBOARD}" if "${KARO_BASEBOARD}" != "" else "")}"
+
+# Device trees compiled into the U-Boot image (CONFIG_OF_LIST): the module-only
+# ('naked') DTB first, so that it is also the default configuration of the
+# resulting FIT and the runtime fallback, followed by one DTB per baseboard
+# ('<dtb>-<baseboard>'). U-Boot selects among them at runtime based on the
+# 'baseboard' environment variable.
+UBOOT_OF_LIST = "${@ ' '.join([d.getVar('DTB_BASENAME')] + ['%s-%s' % (d.getVar('DTB_BASENAME'), b) for b in (d.getVar('KARO_BASEBOARDS') or '').split()])}"
 
 # copy the dts, defconfig and env files fetched into ${UNPACKDIR} into the
 # locations inside the u-boot source tree where the build expects them
