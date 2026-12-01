@@ -9,6 +9,7 @@ SRC_URI += "file://0003-drm-bridge-tc358762-program-panel-timing-registers-f.pat
 SRC_URI += "file://0004-drm-panel-panel-simple-honor-data-mapping-for-panel-.patch"
 SRC_URI += "file://0005-imx95-align-camera-pipeline-with-RM-errata-and-IMX21.patch"
 SRC_URI += "file://0006-drm-imx-dpu95-don-t-spam-error-log-when-bridge-attac.patch"
+SRC_URI += "file://0007-nvmem-imx-ocotp-ele-add-Ka-Ro-QS95-fsl-qs95-ocotp-co.patch"
 
 # The module device tree and its overlays are built out-of-tree by the
 # karo-devicetree recipe (devicetree.bbclass).
