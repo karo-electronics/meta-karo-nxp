@@ -1,0 +1,179 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+/*
+ * Copyright 2026 Ka-Ro electronics GmbH
+ */
+
+/dts-v1/;
+
+#include "imx95-qs95-9610.dts"
+
+/ {
+	model = "Ka-Ro electronics GmbH QS95-9610 (NXP i.MX95) solder-in module on QSBASE95 baseboard";
+
+	reg_m2_pwr: regulator-m2-pwr {
+		compatible = "regulator-fixed";
+		regulator-max-microvolt = <3300000>;
+		regulator-min-microvolt = <3300000>;
+		regulator-name = "M.2-power";
+		/* PCIE_PWR_EN, X3.13: fixed-regulator.yaml gpio enable */
+		gpio = <&gpio2 15 GPIO_ACTIVE_HIGH>;
+		enable-active-high;
+	};
+};
+
+&enetc_port0 {
+	phy-handle = <&ethphy0>;
+	phy-mode = "rgmii-id";
+	pinctrl-0 = <&pinctrl_ethphy0 &pinctrl_enetc0>;
+	pinctrl-names = "default";
+	status = "okay";
+};
+
+&enetc_port1 {
+	phy-handle = <&ethphy1>;
+	phy-mode = "rgmii-id";
+	pinctrl-0 = <&pinctrl_ethphy1 &pinctrl_enetc1>;
+	pinctrl-names = "default";
+	status = "okay";
+};
+
+&netc_emdio {
+	pinctrl-0 = <&pinctrl_emdio>;
+	pinctrl-names = "default";
+	status = "okay";
+
+	ethphy0: ethernet-phy@3 {
+		reg = <3>;
+		interrupt-parent = <&gpio4>;
+		interrupts = <14 IRQ_TYPE_LEVEL_LOW>;
+		eee-broken-1000t;
+		reset-gpios = <&gpio2 24 GPIO_ACTIVE_LOW>;
+		reset-assert-us = <10000>;
+		reset-deassert-us = <120000>;
+
+		/* KSZ9131: real ps, 0 = neutral */
+		rxd0-skew-psec = <100>;
+		rxd1-skew-psec = <180>;
+		rxd2-skew-psec = <104>;
+		rxd3-skew-psec = <115>;
+		txd0-skew-psec = <292>;
+		txd1-skew-psec = <258>;
+		txd2-skew-psec = <239>;
+		txd3-skew-psec = <229>;
+		rxdv-skew-psec = <111>;
+		txen-skew-psec = <192>;
+		rxc-skew-psec = <112>;
+		txc-skew-psec = <110>;
+	};
+
+	ethphy1: ethernet-phy@7 {
+		reg = <7>;
+		interrupt-parent = <&gpio4>;
+		interrupts = <15 IRQ_TYPE_LEVEL_LOW>;
+		eee-broken-1000t;
+		reset-gpios = <&gpio2 23 GPIO_ACTIVE_LOW>;
+		reset-assert-us = <10000>;
+		reset-deassert-us = <120000>;
+
+		/* KSZ9131: real ps, 0 = neutral */
+		rxd0-skew-psec = <168>;
+		rxd1-skew-psec = <174>;
+		rxd2-skew-psec = <169>;
+		rxd3-skew-psec = <187>;
+		txd0-skew-psec = <135>;
+		txd1-skew-psec = <117>;
+		txd2-skew-psec = <115>;
+		txd3-skew-psec = <108>;
+		rxdv-skew-psec = <198>;
+		txen-skew-psec = <90>;
+		rxc-skew-psec = <167>;
+		txc-skew-psec = <96>;
+	};
+};
+
+/* Conflict with pcie0 */
+&lpuart3 {
+	status = "disabled";
+};
+
+&pcie0 {
+	pinctrl-0 = <&pinctrl_pcie0>;
+	pinctrl-names = "default";
+	reset-gpio = <&gpio2 17 GPIO_ACTIVE_LOW>;
+	/* host-wake-gpio: fsl,imx6q-pcie.yaml; no disable-gpio there */
+	host-wake-gpio = <&gpio2 14 GPIO_ACTIVE_LOW>;
+	vpcie-supply = <&reg_m2_pwr>;
+	/* No 'supports-clkreq': imx pci driver fails to initialize when clock is gated */
+	status = "okay";
+};
+
+&scmi_iomuxc {
+	pinctrl_emdio: emdiogrp {
+		fsl,pins = <
+			/* FSEL1=11b: IMX95RM SW_PAD_CTL bits 8-7, IMX95IEC 4.11.4.1 */
+			IMX95_PAD_ENET1_MDC__NETCMIX_TOP_NETC_MDC		0x186
+			IMX95_PAD_ENET1_MDIO__NETCMIX_TOP_NETC_MDIO		0x186
+		>;
+	};
+
+	pinctrl_ethphy0: ethphy0grp {
+		fsl,pins = <
+			/* DSE=X4: IMX95RM SW_PAD_CTL bits 6-1, X5/X6 need 1.8 V NVCC */
+			IMX95_PAD_GPIO_IO24__GPIO2_IO_BIT24  			0x11e
+			IMX95_PAD_ENET2_MDC__GPIO4_IO_BIT14				0x11e
+		>;
+	};
+
+	pinctrl_ethphy1: ethphy1grp {
+		fsl,pins = <
+			/* DSE=X4: IMX95RM SW_PAD_CTL bits 6-1, X5/X6 need 1.8 V NVCC */
+			IMX95_PAD_GPIO_IO23__GPIO2_IO_BIT23  			0x11e
+			IMX95_PAD_ENET2_MDIO__GPIO4_IO_BIT15			0x11e
+		>;
+	};
+
+	pinctrl_enetc0: enetc0grp {
+		fsl,pins = <
+			IMX95_PAD_ENET1_TD3__NETCMIX_TOP_ETH0_RGMII_TD3		0x51e
+			IMX95_PAD_ENET1_TD2__NETCMIX_TOP_ETH0_RGMII_TD2		0x51e
+			IMX95_PAD_ENET1_TD1__NETCMIX_TOP_ETH0_RGMII_TD1		0x51e
+			IMX95_PAD_ENET1_TD0__NETCMIX_TOP_ETH0_RGMII_TD0		0x51e
+			IMX95_PAD_ENET1_TX_CTL__NETCMIX_TOP_ETH0_RGMII_TX_CTL	0x51e
+			/* FSEL1=11b: IMX95RM SW_PAD_CTL bits 8-7, IMX95IEC 4.11.4.1 */
+			IMX95_PAD_ENET1_TXC__NETCMIX_TOP_ETH0_RGMII_TX_CLK	0x19e
+			IMX95_PAD_ENET1_RX_CTL__NETCMIX_TOP_ETH0_RGMII_RX_CTL	0x300
+			IMX95_PAD_ENET1_RXC__NETCMIX_TOP_ETH0_RGMII_RX_CLK	0x500
+			IMX95_PAD_ENET1_RD0__NETCMIX_TOP_ETH0_RGMII_RD0		0x500
+			IMX95_PAD_ENET1_RD1__NETCMIX_TOP_ETH0_RGMII_RD1		0x300
+			IMX95_PAD_ENET1_RD2__NETCMIX_TOP_ETH0_RGMII_RD2		0x300
+			IMX95_PAD_ENET1_RD3__NETCMIX_TOP_ETH0_RGMII_RD3		0x300
+		>;
+	};
+
+	pinctrl_enetc1: enetc1grp {
+		fsl,pins = <
+			IMX95_PAD_ENET2_TD3__NETCMIX_TOP_ETH1_RGMII_TD3		0x51e
+			IMX95_PAD_ENET2_TD2__NETCMIX_TOP_ETH1_RGMII_TD2		0x51e
+			IMX95_PAD_ENET2_TD1__NETCMIX_TOP_ETH1_RGMII_TD1		0x51e
+			IMX95_PAD_ENET2_TD0__NETCMIX_TOP_ETH1_RGMII_TD0		0x51e
+			IMX95_PAD_ENET2_TX_CTL__NETCMIX_TOP_ETH1_RGMII_TX_CTL	0x51e
+			/* FSEL1=11b: IMX95RM SW_PAD_CTL bits 8-7, IMX95IEC 4.11.4.1 */
+			IMX95_PAD_ENET2_TXC__NETCMIX_TOP_ETH1_RGMII_TX_CLK	0x19e
+			IMX95_PAD_ENET2_RX_CTL__NETCMIX_TOP_ETH1_RGMII_RX_CTL	0x300
+			IMX95_PAD_ENET2_RXC__NETCMIX_TOP_ETH1_RGMII_RX_CLK	0x300
+			IMX95_PAD_ENET2_RD0__NETCMIX_TOP_ETH1_RGMII_RD0		0x500
+			IMX95_PAD_ENET2_RD1__NETCMIX_TOP_ETH1_RGMII_RD1		0x300
+			IMX95_PAD_ENET2_RD2__NETCMIX_TOP_ETH1_RGMII_RD2		0x300
+			IMX95_PAD_ENET2_RD3__NETCMIX_TOP_ETH1_RGMII_RD3		0x300
+		>;
+	};
+
+	pinctrl_pcie0: pcie0grp {
+		fsl,pins = <
+			IMX95_PAD_GPIO_IO15__GPIO2_IO_BIT15					0x31e		// PCIE_PWR_EN
+			IMX95_PAD_GPIO_IO14__GPIO2_IO_BIT14					0x31e		// PCIE_DET_WAKE
+			IMX95_PAD_GPIO_IO32__HSIOMIX_TOP_PCIE1_CLKREQ_B		0x40000b1e  // PCIE_CLKREQ
+			IMX95_PAD_GPIO_IO17__GPIO2_IO_BIT17					0x31e		// PCIE_RST_B
+		>;
+	};
+};

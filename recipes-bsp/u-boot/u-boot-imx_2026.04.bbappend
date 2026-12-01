@@ -1,4 +1,4 @@
-FILESEXTRAPATHS:prepend := "${THISDIR}/${PN}:${THISDIR}/${PN}/patches:${THISDIR}/${PN}/cfg:"
+FILESEXTRAPATHS:prepend := "${THISDIR}/${PN}:${THISDIR}/${PN}/patches:${THISDIR}/${PN}/cfg:${THISDIR}/${PN}/dts:${THISDIR}/${PN}/defconfigs:${THISDIR}/${PN}/env:"
 
 require u-boot-karo-configure.inc
 
@@ -11,7 +11,20 @@ SRC_URI += "file://0003-mmc-fsl_esdhc_imx-fail-HS400-setup-when-the-strobe-D.pat
 SRC_URI += "file://0004-fastboot-do-not-tie-UUU-support-to-the-FSL-implement.patch"
 SRC_URI += "file://0005-board-karo-add-common-board-support-code.patch"
 SRC_URI += "file://0006-board-karo-add-i.MX95-module-family-support.patch"
-SRC_URI += "file://0007-board-karo-imx95-add-support-for-the-QS95-9610-modul.patch"
+
+# dts files
+SRC_URI += "file://imx95-qs95-9610.dts;subdir=dts"
+SRC_URI += "file://imx95-qs95-9610-u-boot.dtsi;subdir=dts"
+SRC_URI += "file://imx95-qs95-9610-qsbase95.dts;subdir=dts"
+
+# defconfig files
+SRC_URI += "file://qs95-9610_defconfig;subdir=defconfig"
+SRC_URI += "file://qs95-9610_mfg_defconfig;subdir=defconfig"
+SRC_URI += "file://qs95-9610_noenv_defconfig;subdir=defconfig"
+
+# env files
+SRC_URI += "file://imx95/qs95-9610.env;subdir=env"
+SRC_URI += "file://imx95/qs95-9610-qsbase95.env;subdir=env"
 
 UBOOT_FEATURES:append = "${@ bb.utils.contains('MACHINE_FEATURES', "quickboot", " quickboot", "", d)}"
 UBOOT_FEATURES:append = "${@ bb.utils.contains('MACHINE_FEATURES', "optee", " optee", "", d)}"
@@ -21,6 +34,18 @@ UBOOT_FEATURES:append = " fastboot"
 SRC_URI:append = "${@ "".join(" file://%s.cfg" % f for f in (d.getVar('UBOOT_FEATURES') or "").split())}"
 
 UBOOT_BOARD_DIR:qs95 = "board/karo/imx95"
+
+# copy the dts, defconfig and env files fetched into ${UNPACKDIR} into the
+# locations inside the u-boot source tree where the build expects them
+do_copy_karo_files() {
+    install -d ${S}/arch/arm/dts
+    install -m 0644 ${UNPACKDIR}/dts/* ${S}/arch/arm/dts/
+    install -d ${S}/configs
+    install -m 0644 ${UNPACKDIR}/defconfig/* ${S}/configs/
+    install -d ${S}/board/karo/imx95
+    install -m 0644 ${UNPACKDIR}/env/imx95/* ${S}/board/karo/imx95/
+}
+addtask do_copy_karo_files after do_unpack before do_patch
 
 # also deploy a plain fw_env.config next to the imx-boot image for
 # flashing tools; the rootfs copy is installed via ${UNPACKDIR}/fw_env.config
