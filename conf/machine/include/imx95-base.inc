@@ -5,7 +5,11 @@ require conf/machine/include/arm/armv8-2a/tune-cortexa55.inc
 
 SOC_PREFIX = "imx95"
 
-MACHINE_FEATURES:append = " quickboot pci optee gpu"
+MACHINE_FEATURES:append = " \
+    quickboot optee copro gpu can spi pcie \
+    dsi dsi83 lvds tc358867 raspi-display \
+    csi imx219 \
+"
 
 ATF_PLATFORM = "imx95"
 OEI_CORE   = "m33"

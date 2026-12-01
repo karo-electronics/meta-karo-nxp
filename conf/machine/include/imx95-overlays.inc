@@ -12,6 +12,8 @@ DTB_OVERLAYS:append:qs95 = " \
     qs95-cam \
     qs95-lvds-panel \
     qs95-raspi-display \
+    qs95-flexcan2 \
+    qs95-flexcan3 \
 "
 
 KARO_BASEBOARDS ??= ""
