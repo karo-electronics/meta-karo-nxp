@@ -20,8 +20,7 @@ IMAGE_BOOT_FILES:append = "${@ ' '.join(' devicetree/{0};{0}'.format(dt) for dt 
 WKS_FILE_DEPENDS:append = " karo-devicetree"
 
 IMX_DEFAULT_BSP = "nxp"
-IMX_DEFAULT_BOOTLOADER:use-nxp-bsp = "u-boot-imx"
-IMX_DEFAULT_BOOTLOADER:use-mainline-bsp = "u-boot-fslc"
+IMX_DEFAULT_BOOTLOADER = "u-boot-imx"
 
 # Name of the bootloader flash image deployed by the imx-boot recipe.
 IMAGE_BOOTLOADER ?= "imx-boot"
@@ -40,6 +39,8 @@ UBOOT_FEATURES ??= ""
 UBOOT_INITIAL_ENV ?= "u-boot-initial-env"
 
 IMXBOOT_VARIANTS = ""
+
+SOC_DEFAULT_IMAGE_FSTYPES = "tar.zst"
 
 SOC_DEFAULT_WKS_FILE = "karo-image.wks.in"
 
