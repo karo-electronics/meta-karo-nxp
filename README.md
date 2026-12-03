@@ -40,7 +40,7 @@ details):
 
 ## License
 
-The layer metadata is released under the MIT license, see the LICENSE
+The layer metadata is released under the BSD-3-Clause license, see the LICENSE
 file.
 
 ---------
