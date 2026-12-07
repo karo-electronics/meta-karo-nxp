@@ -3,7 +3,7 @@
 BSP Layer for the Ka-Ro Yocto BSP for Ka-Ro modules with NXP i.MX
 processors.
 
-For documentation see our Yocto Guide: https://karo-electronics.github.io/docs/yocto-guide/nxp/index.html
+For documentation see our Yocto Guide: https://karo-electronics.github.io/docs/software-documentation/yocto-guide/wrynose/index.html
 
 ## Machines
 
@@ -26,17 +26,30 @@ details):
   the built-in `baseboard` OE fragment (`conf/layer.conf`,
   `conf/machine/include/karo-base.inc`)
 * `KARO_BASEBOARDS` - baseboards supported by a machine
-  (`conf/machine/include/imx95-overlays.inc`)
+  (`conf/machine/include/*-overlays.inc`)
+* `DTB_OVERLAYS`, `DTB_OVERLAYS_generic` - device tree
+  overlays that are supported on the selected machine
+  (`conf/machine/include/*-overlays.inc`)
+* `KARO_DEVICETREE` - list of device tree blobs to compile and install
+  into the boot partition; defaults to `${DTB_BASENAME}.dtb` with
+  overlays appended (`conf/machine/include/karo-overlays.inc`);
+  consumed by the `karo-devicetree` recipe as `DT_FILES`
+  (`recipes-kernel/devicetree/karo-devicetree.bb`)
 * `KARO_DTB_OVERLAYS[<baseboard>]` - device tree overlays loaded by
   default on the given baseboard
-* `DTB_OVERLAYS`, `DTB_OVERLAYS_generic` - additional device tree
-  overlays added to the boot partition via `IMAGE_BOOT_FILES`; the
-  device tree and overlays are built out-of-tree by the
-  `karo-devicetree` recipe (`devicetree.bbclass`,
-  `recipes-kernel/devicetree/karo-devicetree.bb`)
-  (`conf/machine/include/karo-overlays.inc`)
-* `NETWORK_INTERFACES` - network interfaces of the machine, set in
-  `conf/machine/qs95-9610.conf`
+  (`conf/machine/include/*-overlays.inc`)
+* `NETWORK_INTERFACES` - available network interfaces of the machine
+* `OEI_SM_DEBUG_MODE` - System Manager debug mode, defaults to `"0"`.
+  When set to a value other than `"0"`:
+  * the System Manager firmware is built in monitor mode
+    (`SYSTEM_MANAGER_MONITOR_MODE`, `recipes-bsp/imx-system-manager/`)
+  * the `*-sm-monitor` device tree overlay is enabled
+    (`conf/machine/include/*-overlays.inc`)
+  * the `DEBUG=1` flag is kept for the OEI firmware build
+    (`recipes-bsp/imx-oei/imx-oei_1.0.0.bbappend`)
+  * UART2 ownership is swapped from the A55 to the M33 domain in the SM
+    configuration so the System Manager can use it for debug output
+    (`recipes-bsp/imx-system-manager/imx-system-manager_2026q3.bbappend`)
 
 ## License
 
