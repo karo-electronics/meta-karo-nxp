@@ -35,7 +35,7 @@
 		reg = <7>;
 		interrupt-parent = <&gpio4>;
 		interrupts = <15 IRQ_TYPE_LEVEL_LOW>;
-		reset-gpios = <&gpio2 23 GPIO_ACTIVE_LOW>;
+		reset-gpios = <&gpio2 23 (GPIO_ACTIVE_LOW | GPIO_OPEN_DRAIN)>;
 		reset-assert-us = <10000>;
 		reset-deassert-us = <120000>;
 
@@ -65,8 +65,10 @@
 
 	pinctrl_ethphy1: ethphy1grp {
 		fsl,pins = <
-			/* DSE=X4: IMX95RM SW_PAD_CTL bits 6-1, X5/X6 need 1.8 V NVCC */
-			IMX95_PAD_GPIO_IO23__GPIO2_IO_BIT23  			0x11e
+			/* DSE=X4: IMX95RM SW_PAD_CTL bits 6-1, X5/X6 need 1.8 V NVCC.
+			 * PHY reset: OD (bit 11, 0x800); the pull-up to ENET_DVDDH sets
+			 * the high level, never drive 3.3 V into the DVDDH domain. */
+			IMX95_PAD_GPIO_IO23__GPIO2_IO_BIT23  			0x91e
 			IMX95_PAD_ENET2_MDIO__GPIO4_IO_BIT15			0x11e
 		>;
 	};
