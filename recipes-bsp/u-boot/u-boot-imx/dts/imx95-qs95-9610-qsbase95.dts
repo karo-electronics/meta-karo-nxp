@@ -91,7 +91,12 @@
 	};
 };
 
-/* Conflict with pcie0 */
+/* disabled to avoid conflict with OEI and SM when in DEBUG/MONITOR mode */
+&lpuart2 {
+	status = "disabled";
+};
+
+/* conflict with pcie0 */
 &lpuart3 {
 	status = "disabled";
 };

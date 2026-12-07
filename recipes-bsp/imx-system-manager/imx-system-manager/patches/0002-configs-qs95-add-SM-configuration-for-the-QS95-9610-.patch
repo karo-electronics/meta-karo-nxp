@@ -287,7 +287,7 @@ index 0000000..334e2b7
 +JTAG                OWNER
 +LPI2C1              OWNER
 +# UART2 is owned by A55
-+LPUART2             ACCESS
++# LPUART2             OWNER
 +M33_CACHE_CTRL      OWNER
 +M33_PCF             OWNER
 +M33_PSF             OWNER
@@ -362,8 +362,8 @@ index 0000000..334e2b7
 +PIN_I2C1_SDA          OWNER
 +PIN_PDM_BIT_STREAM1   OWNER
 +# UART2 pins are owned by A55
-+PIN_UART2_RXD         ACCESS
-+PIN_UART2_TXD         ACCESS
++# PIN_UART2_RXD         OWNER
++# PIN_UART2_TXD         OWNER
 +PIN_WDOG_ANY          OWNER
 +PIN_GPIO_IO34         OWNER
 +
@@ -445,7 +445,7 @@ index 0000000..334e2b7
 +LPTMR2              OWNER
 +LPTPM1              OWNER
 +# UART3 is owned by A55
-+LPUART3             ACCESS
++# LPUART3             OWNER
 +MSGINTR1            OWNER
 +MSGINTR2            OWNER
 +MU5_A               OWNER
@@ -461,8 +461,8 @@ index 0000000..334e2b7
 +# Pins
 +
 +# UART3 pins are owned by A55
-+PIN_GPIO_IO14       ACCESS
-+PIN_GPIO_IO15       ACCESS
++# PIN_GPIO_IO14       OWNER
++# PIN_GPIO_IO15       OWNER
 +
 +# Memory
 +

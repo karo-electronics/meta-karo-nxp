@@ -1,0 +1,67 @@
+From 93a5d256c12c53abfb3c113bacc7f7f5ac95f857 Mon Sep 17 00:00:00 2001
+From: Mistral Vibe <vibe@mistral.ai>
+Date: Mon, 7 Dec 2026 11:23:45 +0000
+Subject: [PATCH] configs: qs95: swap UART2 ownership from A55 to M33 when
+ KARO_SM_DEBUG_MODE is not 0
+
+When KARO_SM_DEBUG_MODE is not set to 0, the M33 (System Manager) needs
+access to UART2 for debug output. This patch swaps the ownership of
+LPUART2 and its pins (PIN_UART2_RXD, PIN_UART2_TXD) from the A55
+domain to the M33 domain.
+
+Upstream-Status: Inappropriate [karo-specific]
+---
+ configs/qs95.cfg | 16 ++++++++--------
+ 1 file changed, 8 insertions(+), 8 deletions(-)
+
+diff --git a/configs/qs95.cfg b/configs/qs95.cfg
+index 334e2b7..c030a2d 100644
+--- a/configs/qs95.cfg
++++ b/configs/qs95.cfg
+@@ -242,8 +242,8 @@ IOMUXC              OWNER
+ IOMUX_GPR           OWNER
+ JTAG                OWNER
+ LPI2C1              OWNER
+-# UART2 is owned by A55
+-# LPUART2             OWNER
++# UART2 is owned by M33 for debug/monitor mode
++LPUART2             OWNER
+ M33_CACHE_CTRL      OWNER
+ M33_PCF             OWNER
+ M33_PSF             OWNER
+@@ -317,9 +317,9 @@ PIN_FCCU_ERR0         OWNER
+ PIN_I2C1_SCL          OWNER
+ PIN_I2C1_SDA          OWNER
+ PIN_PDM_BIT_STREAM1   OWNER
+-# UART2 pins are owned by A55
+-# PIN_UART2_RXD         OWNER
+-# PIN_UART2_TXD         OWNER
++# UART2 pins are owned by M33 for debug/monitor mode
++PIN_UART2_RXD         OWNER
++PIN_UART2_TXD         OWNER
+ PIN_WDOG_ANY          OWNER
+ PIN_GPIO_IO34         OWNER
+ 
+@@ -786,7 +786,7 @@ LPTPM4              OWNER
+ LPTPM5              OWNER
+ LPTPM6              OWNER
+ LPUART1             OWNER
+-LPUART2             OWNER
++# LPUART2             OWNER
+ LPUART3             OWNER
+ LPUART4             OWNER
+ LPUART5             OWNER
+@@ -1002,8 +1002,8 @@ PIN_SD3_DATA2        OWNER
+ PIN_SD3_DATA3        OWNER
+ PIN_UART1_RXD        OWNER, test
+ PIN_UART1_TXD        OWNER
+-PIN_UART2_RXD        OWNER
+-PIN_UART2_TXD        OWNER
++# PIN_UART2_RXD        OWNER
++# PIN_UART2_TXD        OWNER
+ PIN_XSPI1_DATA0      OWNER
+ PIN_XSPI1_DATA1      OWNER
+ PIN_XSPI1_DATA2      OWNER
+-- 
+2.43.0
+

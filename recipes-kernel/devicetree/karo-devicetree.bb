@@ -26,4 +26,5 @@ SRC_URI = " \
     file://imx95-qs95-lvds-panel.dts \
     file://imx95-qs95-pcie.dts \
     file://imx95-qs95-raspi-display.dts \
+    file://imx95-qs95-sm-monitor.dts \
 "
